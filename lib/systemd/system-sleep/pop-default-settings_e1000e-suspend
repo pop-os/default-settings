@@ -1,0 +1,43 @@
+#!/bin/sh
+
+# Some Intel I219 Ethernet controllers (e1000e) with Intel ME fail to leave
+# Ultra Low Power mode after resuming from S3: the kernel logs
+# "e1000e ...: Failed to disable ULP", the link comes back at 10 Mbps and
+# DHCP never gets a lease until reboot. Unloading the driver before suspend
+# and loading it again on resume brings the PHY up cleanly.
+
+# PCI device IDs (vendor 8086) known to be affected
+E1000E_ULP_DEVICES="0x15bb"
+E1000E_FLAG_PATH=/run/pop-default-settings-e1000e.unloaded
+
+affected_device_present() {
+    for dev in /sys/bus/pci/drivers/e1000e/*/device; do
+        [ -r "$dev" ] || continue
+        [ "$(cat "${dev%/device}/vendor")" = "0x8086" ] || continue
+        id="$(cat "$dev")"
+        for affected in $E1000E_ULP_DEVICES; do
+            [ "$id" = "$affected" ] && return 0
+        done
+    done
+    return 1
+}
+
+case "$2" in
+    suspend | hybrid-sleep)
+        case "$1" in
+            pre)
+                if affected_device_present && modprobe -r e1000e; then
+                    : > "$E1000E_FLAG_PATH"
+                fi
+                ;;
+            post)
+                if [ -f "$E1000E_FLAG_PATH" ]; then
+                    rm -f "$E1000E_FLAG_PATH"
+                    modprobe e1000e
+                fi
+                ;;
+        esac
+        ;;
+esac
+
+exit 0

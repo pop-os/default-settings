@@ -16,6 +16,7 @@ etc/update-manager/release-upgrades.d/pop-default-settings.cfg
 etc/xdg/autostart/pop-app-folders.desktop
 etc/xdg/autostart/pop-flatpak-repos.desktop
 lib/systemd/system-sleep/pop-default-settings_bluetooth-suspend
+lib/systemd/system-sleep/pop-default-settings_e1000e-suspend
 lib/udev/rules.d/60-block-pop.rules
 lib/udev/rules.d/85-iw-regulatory.rules
 usr/bin/pop-app-folders

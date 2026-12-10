@@ -48,5 +48,6 @@ usr/share/icons/pop-os-branding/round-logos/64/distributor-logo.svg
 usr/share/pipewire/media-session.d/with-alsa
 usr/share/pipewire/media-session.d/with-jack
 usr/share/pipewire/media-session.d/with-pulseaudio
+usr/share/wireplumber/wireplumber.conf.d/pop.conf
 usr/share/pixmaps/faces/pop-robot.png
 usr/share/X11/xorg.conf.d/10-pop-dpms.conf

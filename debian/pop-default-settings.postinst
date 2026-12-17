@@ -66,28 +66,10 @@ case "$1" in
             fi
         done
 
-        # Remove the proprietary source from sources.list, if it is present
-        # It will be re-added as a DEB822 source below
-        if grep "${PROPRIETARY_REPO}" /etc/apt/sources.list
-        then
-            repo_replace="$(echo "${PROPRIETARY_REPO}" | sed 's|/|\\/|g')"
-            sed -i "/${repo_replace}/d" /etc/apt/sources.list
-        fi
-
         # Add Pop proprietary repo if it is missing.
-        if ! grep "${PROPRIETARY_REPO}" /etc/apt/sources.list{,.d/*.list,.d/*.sources}
+        if [ ! -f "${APT_SOURCE_APPS}" ]
         then
             echo "${PROPRIETARY_SOURCE}" > "${APT_SOURCE_APPS}"
-        fi
-
-        # Convert system sources from one-line format to DEB822, if present
-        # Generous matching, be more specific if found
-        if grep -e "ubuntu.com/ubuntu" -e "apt.pop-os.org/ubuntu" /etc/apt/sources.list
-        then
-            # Remove system sources from sources.list
-            sed -i '/.*archive.ubuntu.com\/ubuntu.*$/d' /etc/apt/sources.list
-            sed -i '/.*security.ubuntu.com\/ubuntu.*$/d' /etc/apt/sources.list # Needed if this was added by software-properties
-            sed -i '/.*apt.pop-os.org\/ubuntu.*$/d' /etc/apt/sources.list # Convert apt.pop-os.org as well.
         fi
 
         # Look for existing system sources, and create if not found
@@ -95,15 +77,6 @@ case "$1" in
         then
             echo "${SYS_SOURCE}" > "${APT_SOURCE_SYSTEM}"
         fi
-
-        # Convert to apt.pop-os.org/release if using PPA
-        for file in /etc/apt/sources.list{,.d/*.list,.d/*.sources}
-        do
-            # Convert to apt.pop-os.org mirror, if using us.archive.ubuntu.com
-            sed -i 's|us.archive.ubuntu.com/ubuntu|apt.pop-os.org/ubuntu|' "${file}"
-            # Convert to apt.pop-os.org/release if using PPA
-            sed -i 's|ppa.launchpad.net/system76/pop/ubuntu|apt.pop-os.org/release|' "${file}"
-        done
 
         # Add Signed-By fields if they are missing
         grep Signed-By "${APT_SOURCE_APPS}" || sed -i "/Components/a Signed-By: ${APT_KEYRING_POP}" "${APT_SOURCE_APPS}"

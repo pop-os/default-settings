@@ -27,6 +27,7 @@ usr/lib/firefox/defaults/pref/pop-default-settings.js
 usr/lib/iw-set-regdomain
 usr/lib/modules-load.d/pop-modules.conf
 usr/lib/systemd/journald.conf.d/pop.conf
+usr/lib/systemd/system/finalrd.service.d/10-dracut-ordering.conf
 usr/lib/systemd/system/iw-set-regdomain.path
 usr/lib/systemd/system/iw-set-regdomain.service
 usr/lib/systemd/user/dbus-broker.service.d/10-cosmic-nofile.conf

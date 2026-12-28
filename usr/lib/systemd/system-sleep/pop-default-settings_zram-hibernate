@@ -1,0 +1,16 @@
+#!/bin/sh
+set -e
+systemctl is-enabled pop-default-settings-zram >/dev/null || exit 0
+
+case "${2}" in
+    hibernate | hybrid-sleep | suspend-then-hibernate)
+        case "$1" in
+            pre)
+                systemctl stop pop-default-settings-zram
+                ;;
+            post)
+                systemctl start pop-default-settings-zram
+                ;;
+        esac
+        ;;
+esac
